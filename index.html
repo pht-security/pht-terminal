@@ -1,0 +1,1545 @@
+>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PHT // WEB TERMINAL — Phantom Community & Marketplace</title>
+  <style>
+    :root {
+      --bg: #07090d;
+      --bg-deep: #04060a;
+      --panel: rgba(13, 17, 23, 0.88);
+      --panel-solid: #0d1117;
+      --surface: #0a0e14;
+      --border: #232a36;
+      --border-glow: rgba(0, 230, 255, 0.35);
+      --red: #e60012;
+      --red-soft: rgba(230, 0, 18, 0.16);
+      --red-glow: rgba(230, 0, 18, 0.38);
+      --darkred: #b30000;
+      --cyan: #00e6ff;
+      --cyan-soft: rgba(0, 230, 255, 0.12);
+      --yellow: #ffd600;
+      --green: #00eb50;
+      --green-soft: rgba(0, 235, 80, 0.14);
+      --blue: #00a0ff;
+      --fg: #e6edf3;
+      --dim: #7d8590;
+      --grey: #767676;
+      --white: #ffffff;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      background: var(--bg);
+      color: var(--fg);
+      font-family: "JetBrains Mono", "Fira Code", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 13.5px;
+      line-height: 1.5;
+      overflow: hidden;
+    }
+
+    body {
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      background-image:
+        radial-gradient(circle at 12% 0%, rgba(230, 0, 18, 0.11), transparent 36%),
+        radial-gradient(circle at 88% 100%, rgba(0, 230, 255, 0.09), transparent 40%),
+        linear-gradient(rgba(0, 230, 255, 0.025) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0, 230, 255, 0.025) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 36px 36px, 36px 36px;
+    }
+
+    /* Sutil efeito scanline futurista sem prejudicar leitura */
+    body::after {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 1;
+      background: repeating-linear-gradient(
+        to bottom,
+        transparent 0px,
+        transparent 3px,
+        rgba(0, 0, 0, 0.10) 4px
+      );
+      opacity: 0.35;
+    }
+
+    /* Scrollbar cyber */
+    ::-webkit-scrollbar { width: 7px; height: 7px; }
+    ::-webkit-scrollbar-track { background: #05070b; }
+    ::-webkit-scrollbar-thumb { background: #1f2735; border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(0, 230, 255, 0.55); }
+
+    /* HEADER HUD */
+    header {
+      position: relative;
+      z-index: 10;
+      background: var(--panel);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      box-shadow: 0 4px 24px rgba(0, 0, 0, 0.5), 0 1px 0 rgba(0, 230, 255, 0.08);
+      padding: 10px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 800;
+      color: var(--red);
+      letter-spacing: 0.8px;
+      font-size: 14px;
+      text-shadow: 0 0 12px rgba(230, 0, 18, 0.45);
+    }
+
+    .brand span {
+      color: var(--cyan);
+      text-shadow: 0 0 12px rgba(0, 230, 255, 0.35);
+    }
+
+    .hud-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--red);
+      box-shadow: 0 0 10px var(--red);
+      animation: pulseDot 2s infinite ease-in-out;
+    }
+
+    @keyframes pulseDot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.85); }
+    }
+
+    .nav-links {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .hud-link {
+      text-decoration: none;
+      font-size: 11.5px;
+      color: var(--dim);
+      border: 1px solid var(--border);
+      background: rgba(10, 14, 20, 0.85);
+      padding: 4px 9px;
+      border-radius: 5px;
+      transition: all 0.18s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .hud-link:hover {
+      color: var(--cyan);
+      border-color: var(--cyan);
+      box-shadow: 0 0 12px rgba(0, 230, 255, 0.18);
+    }
+
+    .hud-link.tg:hover {
+      color: #4dc3ff;
+      border-color: #00a0ff;
+      box-shadow: 0 0 12px rgba(0, 160, 255, 0.22);
+    }
+
+    .auth-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .auth-bar input {
+      background: var(--bg-deep);
+      color: var(--green);
+      border: 1px solid var(--border);
+      padding: 6px 11px;
+      border-radius: 6px;
+      width: 255px;
+      font-family: inherit;
+      font-size: 12px;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .auth-bar input:focus {
+      outline: none;
+      border-color: var(--cyan);
+      box-shadow: 0 0 0 2px rgba(0, 230, 255, 0.14);
+    }
+
+    button {
+      background: #121822;
+      color: var(--fg);
+      border: 1px solid var(--border);
+      padding: 6px 11px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.2px;
+      transition: all 0.18s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    button:hover {
+      border-color: var(--cyan);
+      color: var(--cyan);
+      box-shadow: 0 0 12px rgba(0, 230, 255, 0.16);
+    }
+
+    button:active { transform: translateY(1px); }
+
+    button.primary {
+      border-color: rgba(230, 0, 18, 0.75);
+      color: #ff6b78;
+      background: rgba(230, 0, 18, 0.10);
+    }
+
+    button.primary:hover {
+      background: rgba(230, 0, 18, 0.22);
+      border-color: var(--red);
+      color: #ffffff;
+      box-shadow: 0 0 14px var(--red-glow);
+    }
+
+    button.market-btn {
+      border-color: var(--red);
+      color: #ffffff;
+      background: linear-gradient(135deg, #b8000e 0%, #e60012 100%);
+      box-shadow: 0 0 14px rgba(230, 0, 18, 0.28);
+    }
+
+    button.market-btn:hover {
+      background: linear-gradient(135deg, #d90011 0%, #ff1e30 100%);
+      color: #ffffff;
+      border-color: #ff4d5a;
+      box-shadow: 0 0 18px rgba(230, 0, 18, 0.48);
+    }
+
+    button.cyber-btn {
+      border-color: rgba(0, 230, 255, 0.42);
+      color: var(--cyan);
+      background: rgba(0, 230, 255, 0.08);
+    }
+
+    button.cyber-btn:hover {
+      background: rgba(0, 230, 255, 0.18);
+      border-color: var(--cyan);
+      color: #ffffff;
+    }
+
+    .status-pill {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.4px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 214, 0, 0.35);
+      background: rgba(255, 214, 0, 0.08);
+      color: var(--yellow);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .status-pill::before {
+      content: "";
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: currentColor;
+      box-shadow: 0 0 8px currentColor;
+    }
+
+    .status-pill.ok {
+      color: var(--green);
+      border-color: rgba(0, 235, 80, 0.45);
+      background: var(--green-soft);
+    }
+
+    .status-pill.err {
+      color: #ff4d5a;
+      border-color: rgba(230, 0, 18, 0.5);
+      background: var(--red-soft);
+    }
+
+    /* TERMINAL OUTPUT */
+    #terminal {
+      position: relative;
+      z-index: 2;
+      flex: 1;
+      overflow-y: auto;
+      padding: 18px 20px 22px;
+      white-space: pre-wrap;
+      word-break: break-word;
+      scroll-behavior: smooth;
+    }
+
+    .term-entry {
+      margin-bottom: 6px;
+    }
+
+    .c-red { color: var(--red); }
+    .c-cyan { color: var(--cyan); }
+    .c-yellow { color: var(--yellow); }
+    .c-green { color: var(--green); }
+    .c-blue { color: var(--blue); }
+    .c-dim { color: var(--dim); }
+    .c-bold { font-weight: 700; }
+    .c-darkred { color: var(--darkred); }
+    .c-grey { color: var(--grey); }
+    .c-white { color: var(--white); }
+
+    .pht-banner-wrap {
+      display: inline-block;
+      margin: 4px 0 10px 6px;
+      max-width: 100%;
+      overflow-x: auto;
+    }
+    .pht-ascii-grid {
+      display: inline-flex;
+      align-items: flex-start;
+      gap: 20px;
+      font-family: inherit;
+      line-height: 1.15;
+      white-space: pre;
+    }
+    .pht-ascii-col {
+      margin: 0;
+      padding: 0;
+      font-family: inherit;
+      line-height: 1.15;
+      white-space: pre;
+    }
+    .pht-pht-block {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .pht-subtitle {
+      margin-top: 4px;
+      color: #ffffff;
+      font-size: 0.85em;
+      letter-spacing: 2px;
+      white-space: pre;
+      text-align: center;
+    }
+
+    /* QUICK ACTION BAR + COMPOSER FUTURISTA (EXPANSÃO VERTICAL) */
+    .composer-dock {
+      position: relative;
+      z-index: 10;
+      background: linear-gradient(180deg, rgba(7, 9, 13, 0.72) 0%, rgba(13, 17, 23, 0.96) 28%);
+      backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border);
+      padding: 10px 16px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .quick-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      max-width: 1120px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    .quick-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .chip-btn {
+      font-size: 11px;
+      padding: 4px 9px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: rgba(16, 22, 31, 0.9);
+      color: var(--dim);
+      font-weight: 600;
+    }
+
+    .chip-btn:hover {
+      color: var(--cyan);
+      border-color: rgba(0, 230, 255, 0.55);
+      background: rgba(0, 230, 255, 0.08);
+    }
+
+    .chip-btn.accent {
+      color: #ff6b78;
+      border-color: rgba(230, 0, 18, 0.45);
+      background: rgba(230, 0, 18, 0.08);
+    }
+
+    .chip-btn.accent:hover {
+      color: #fff;
+      border-color: var(--red);
+      background: rgba(230, 0, 18, 0.22);
+    }
+
+    .composer-shell {
+      max-width: 1120px;
+      width: 100%;
+      margin: 0 auto;
+      background: var(--bg-deep);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.03), 0 6px 24px rgba(0, 0, 0, 0.45);
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .composer-shell:focus-within {
+      border-color: var(--cyan);
+      box-shadow: 0 0 0 1px rgba(0, 230, 255, 0.25), 0 0 22px rgba(0, 230, 255, 0.12);
+    }
+
+    .composer-top {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      width: 100%;
+    }
+
+    .prompt-tag {
+      color: var(--cyan);
+      font-weight: 700;
+      white-space: nowrap;
+      padding-top: 2px;
+      font-size: 13px;
+      text-shadow: 0 0 10px rgba(0, 230, 255, 0.35);
+      user-select: none;
+    }
+
+    /* CAMPO COM EXPANSÃO VERTICAL AUTOMÁTICA */
+    #cmd-input {
+      flex: 1;
+      width: 100%;
+      background: transparent;
+      color: var(--fg);
+      border: none;
+      padding: 2px 4px;
+      font-family: inherit;
+      font-size: 13.5px;
+      line-height: 1.5;
+      resize: none;
+      min-height: 24px;
+      max-height: 190px;
+      overflow-y: auto;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      word-break: break-word;
+    }
+
+    #cmd-input:focus { outline: none; }
+    #cmd-input::placeholder { color: #566070; }
+    #cmd-input:disabled { opacity: 0.55; cursor: not-allowed; }
+
+    .composer-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-top: 6px;
+      border-top: 1px solid rgba(35, 42, 54, 0.75);
+      flex-wrap: wrap;
+    }
+
+    .composer-meta {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 11px;
+      color: var(--dim);
+    }
+
+    .kbd-hint {
+      padding: 1px 5px;
+      border: 1px solid #2b3444;
+      border-radius: 4px;
+      background: #0e131b;
+      color: #a7b1c2;
+      font-size: 10.5px;
+    }
+
+    .composer-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    #btn-send {
+      padding: 7px 16px;
+      border-radius: 8px;
+      background: linear-gradient(135deg, #c20010 0%, #e60012 100%);
+      border: 1px solid #ff3344;
+      color: #ffffff;
+      font-weight: 700;
+      letter-spacing: 0.4px;
+      box-shadow: 0 0 14px rgba(230, 0, 18, 0.32);
+    }
+
+    #btn-send:hover {
+      background: linear-gradient(135deg, #e00012 0%, #ff1e30 100%);
+      box-shadow: 0 0 20px rgba(230, 0, 18, 0.55);
+      color: #ffffff;
+    }
+
+    #btn-send:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+
+    /* MODALS (MARKETPLACE & COMUNIDADE) */
+    .pht-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background: rgba(3, 5, 9, 0.84);
+      backdrop-filter: blur(6px);
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .pht-backdrop.open { display: flex; }
+
+    .pht-modal {
+      width: 100%;
+      max-width: 860px;
+      max-height: 86vh;
+      overflow: hidden;
+      background: #0b0f16;
+      border: 1px solid var(--red);
+      border-radius: 10px;
+      box-shadow: 0 0 40px rgba(230, 0, 18, 0.22), 0 0 1px rgba(0, 230, 255, 0.3);
+      display: flex;
+      flex-direction: column;
+      font-family: inherit;
+      color: var(--fg);
+    }
+
+    .pht-modal.cyber {
+      max-width: 720px;
+      border-color: var(--cyan);
+      box-shadow: 0 0 40px rgba(0, 230, 255, 0.18);
+    }
+
+    .pht-mkt-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 13px 16px;
+      border-bottom: 1px solid var(--border);
+      background: #07090d;
+      gap: 10px;
+    }
+
+    .pht-mkt-head h3 {
+      margin: 0;
+      font-size: 13.5px;
+      color: #ff4d5a;
+      letter-spacing: 0.7px;
+    }
+
+    .pht-modal.cyber .pht-mkt-head h3 {
+      color: var(--cyan);
+    }
+
+    .pht-mkt-tabs {
+      display: flex;
+      gap: 8px;
+      padding: 10px 16px;
+      border-bottom: 1px solid var(--border);
+      background: #090d13;
+      flex-wrap: wrap;
+    }
+
+    .pht-mkt-tab {
+      padding: 5px 11px;
+      font-size: 12px;
+      cursor: pointer;
+      border-radius: 5px;
+      border: 1px solid #2a3342;
+      background: #121822;
+      color: #c9d1d9;
+    }
+
+    .pht-mkt-tab.active {
+      border-color: var(--red);
+      background: #260a0e;
+      color: #fff;
+    }
+
+    #pht-mkt-body {
+      padding: 14px 16px;
+      overflow-y: auto;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(245px, 1fr));
+      gap: 12px;
+    }
+
+    .pht-mkt-card {
+      background: #080b10;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 13px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+      transition: border-color 0.2s, transform 0.2s;
+    }
+
+    .pht-mkt-card:hover {
+      border-color: rgba(0, 230, 255, 0.45);
+      transform: translateY(-1px);
+    }
+
+    .pht-mkt-card.unlocked { border-color: #238636; }
+
+    .pht-mkt-badge {
+      display: inline-block;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 4px;
+      background: #152236;
+      color: var(--cyan);
+      margin-bottom: 6px;
+    }
+
+    .pht-mkt-badge.folder {
+      background: #26142e;
+      color: #d2a8ff;
+    }
+
+    .pht-mkt-title { font-size: 13px; font-weight: 700; color: #fff; margin: 0 0 4px 0; }
+    .pht-mkt-path { font-size: 11px; color: #8b949e; word-break: break-all; margin-bottom: 6px; }
+    .pht-mkt-desc { font-size: 12px; color: #c9d1d9; line-height: 1.45; }
+    .pht-mkt-price { font-size: 13px; font-weight: 700; color: var(--green); margin-top: 6px; }
+
+    .pht-mkt-btn {
+      width: 100%;
+      padding: 8px 10px;
+      border-radius: 6px;
+      border: 1px solid var(--red);
+      background: var(--red);
+      color: #fff;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .pht-mkt-btn:hover { background: #ff1a2c; color: #fff; }
+    .pht-mkt-btn.done { background: #102a16; border-color: #238636; color: #3fb950; cursor: default; }
+    .pht-mkt-btn.pending { background: #2b2108; border-color: #d29922; color: #f2cc60; cursor: default; }
+
+    #pht-mkt-msg {
+      padding: 9px 16px;
+      font-size: 12px;
+      color: #f2cc60;
+      border-top: 1px solid var(--border);
+      background: #07090d;
+      display: none;
+    }
+
+    /* CONTEÚDO MODAL COMUNIDADE */
+    .comm-body {
+      padding: 16px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .comm-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+    }
+
+    .comm-card {
+      background: #070a0f;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 13px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .comm-card h4 {
+      margin: 0;
+      font-size: 12.5px;
+      color: var(--cyan);
+      letter-spacing: 0.3px;
+    }
+
+    .comm-card p {
+      margin: 0;
+      font-size: 12px;
+      color: #c9d1d9;
+      line-height: 1.45;
+    }
+
+    .comm-cta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding-top: 4px;
+    }
+
+    .comm-cta {
+      flex: 1;
+      min-width: 200px;
+      text-decoration: none;
+      text-align: center;
+      padding: 10px 14px;
+      border-radius: 7px;
+      font-weight: 700;
+      font-size: 12.5px;
+      transition: all 0.18s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .comm-cta.tg {
+      background: rgba(0, 160, 255, 0.14);
+      border: 1px solid #00a0ff;
+      color: #5cc8ff;
+    }
+
+    .comm-cta.tg:hover {
+      background: rgba(0, 160, 255, 0.26);
+      color: #ffffff;
+      box-shadow: 0 0 18px rgba(0, 160, 255, 0.32);
+    }
+
+    .comm-cta.site {
+      background: rgba(230, 0, 18, 0.14);
+      border: 1px solid var(--red);
+      color: #ff6b78;
+    }
+
+    .comm-cta.site:hover {
+      background: rgba(230, 0, 18, 0.28);
+      color: #ffffff;
+      box-shadow: 0 0 18px rgba(230, 0, 18, 0.32);
+    }
+
+    .comm-note {
+      font-size: 11px;
+      color: var(--dim);
+      border-top: 1px solid var(--border);
+      padding-top: 10px;
+      line-height: 1.45;
+    }
+
+    @media (max-width: 780px) {
+      header { padding: 10px 12px; }
+      .auth-bar input { width: 100%; min-width: 200px; }
+      .composer-dock { padding: 8px 10px 10px; }
+      .composer-meta { display: none; }
+      #terminal { padding: 12px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand-group">
+      <div class="brand">
+        <span class="hud-dot"></span>
+        PHT <span>// WEB TERMINAL</span>
+      </div>
+      <div class="nav-links">
+        <a class="hud-link tg" href="https://t.me/Ghost_CyberX" target="_blank" rel="noopener noreferrer" title="Telegram Oficial @Ghost_CyberX">
+          ✈ @Ghost_CyberX
+        </a>
+      </div>
+    </div>
+
+    <div class="auth-bar">
+      <input id="token-input" type="password" placeholder="Cole seu Bearer Token de acesso" autocomplete="off" />
+      <button class="primary" id="btn-set-token">Vincular Token</button>
+      <button id="btn-clear">Limpar Tela</button>
+      <button class="cyber-btn" id="btn-community">Comunidade</button>
+      <button class="market-btn" id="btn-marketplace">Marketplace</button>
+      <span id="session-status" class="status-pill">SEM TOKEN</span>
+    </div>
+  </header>
+
+  <div id="terminal"></div>
+
+  <div class="composer-dock">
+    <div class="quick-actions">
+      <div class="quick-chips">
+        <button type="button" class="chip-btn" data-quick="!ajuda">!ajuda</button>
+        <button type="button" class="chip-btn" data-quick="!limpar">!limpar</button>
+        <button type="button" class="chip-btn" data-quick="Quais skills estão disponíveis para minha sessão agora?">Listar Skills</button>
+        <button type="button" class="chip-btn accent" id="chip-open-mkt">◈ Loja de Skills</button>
+      </div>
+    </div>
+
+    <div class="composer-shell">
+      <div class="composer-top">
+        <span class="prompt-tag" id="prompt-label">[COMANDO] &gt;</span>
+        <textarea
+          id="cmd-input"
+          rows="1"
+          placeholder="Digite sua diretiva ou !ajuda / !limpar / !sair / Shift+Enter quebra linha..."
+          autocomplete="off"
+          spellcheck="false"
+        ></textarea>
+      </div>
+
+      <div class="composer-footer">
+        <div class="composer-meta">
+          <span><span class="kbd-hint">Enter</span> enviar</span>
+          <span><span class="kbd-hint">Shift + Enter</span> nova linha</span>
+          <span id="char-counter">0 chars</span>
+        </div>
+        <div class="composer-actions">
+          <button type="button" id="btn-send">Enviar ▸</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PHT // SKILLS MARKETPLACE MODAL -->
+  <div id="pht-mkt-backdrop" class="pht-backdrop">
+    <div id="pht-mkt-modal" class="pht-modal">
+      <div class="pht-mkt-head">
+        <h3>[ PHT // MARKETPLACE DE SKILLS &amp; PACOTES ]</h3>
+        <div style="display:flex;gap:8px;">
+          <button id="pht-mkt-refresh" class="pht-mkt-tab">Atualizar</button>
+          <button id="pht-mkt-close" class="pht-mkt-tab" style="border-color:#e60012;color:#ff4d5a;">Fechar</button>
+        </div>
+      </div>
+      <div class="pht-mkt-tabs">
+        <button class="pht-mkt-tab active" data-filter="ALL">Todos</button>
+        <button class="pht-mkt-tab" data-filter="FOLDER">Pacotes (Pastas)</button>
+        <button class="pht-mkt-tab" data-filter="FILE">Arquivos Individuais</button>
+      </div>
+      <div id="pht-mkt-body"></div>
+      <div id="pht-mkt-msg"></div>
+    </div>
+  </div>
+
+  <!-- PHT // COMUNIDADE & ECOSSISTEMA MODAL -->
+  <div id="pht-comm-backdrop" class="pht-backdrop">
+    <div class="pht-modal cyber">
+      <div class="pht-mkt-head">
+        <h3>[ PHT // COMUNIDADE PHANTOM &amp; ECOSSISTEMA ]</h3>
+        <button id="pht-comm-close" class="pht-mkt-tab" style="border-color:#00e6ff;color:#00e6ff;">Fechar</button>
+      </div>
+      <div class="comm-body">
+        <div class="comm-grid">
+          <div class="comm-card">
+            <h4>◈ Vault &amp; Marketplace de Skills</h4>
+            <p>Desbloqueie pacotes especializados e módulos individuais diretamente no terminal para expandir o arsenal da Phantom.</p>
+          </div>
+          <div class="comm-card">
+            <h4>◈ Trilhas de Segurança Ofensiva</h4>
+            <p>Materiais estruturados do básico ao avançado: Reconhecimento, Web/Rede, Dev Ofensivo (Rust, Go, Zig, Python, Assembly) e OT/SCADA.</p>
+          </div>
+          <div class="comm-card">
+            <h4>◈ Acesso &amp; Suporte Direto</h4>
+            <p>Fale diretamente com o criador no Telegram para solicitar credenciais, renovar tokens, ativar pedidos do Marketplace e acompanhar releases.</p>
+          </div>
+        </div>
+
+        <div class="comm-cta-row">
+          <a class="comm-cta tg" href="https://t.me/Ghost_CyberX" target="_blank" rel="noopener noreferrer">
+            ✈ Entrar / Falar no Telegram (@Ghost_CyberX)
+          </a>
+          <a class="comm-cta site" href="https://hackimghost.github.io" target="_blank" rel="noopener noreferrer">
+            ◈ Abrir Portal hackimghost.github.io
+          </a>
+        </div>
+
+        <div class="comm-note">
+          [ESCOPO] O ecossistema PHT Security System e suas Skills são destinados exclusivamente a estudos, pesquisa técnica, laboratórios isolados e operações devidamente autorizadas.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const AEGIS_REMOTE_BASE = "https://favorite-justice-posted.ngrok-free.dev";
+    const isLocalHost = ["127.0.0.1", "localhost"].includes(window.location.hostname);
+
+    const term = document.getElementById("terminal");
+    const tokenInput = document.getElementById("token-input");
+    const cmdInput = document.getElementById("cmd-input");
+    const btnSend = document.getElementById("btn-send");
+    const statusPill = document.getElementById("session-status");
+    const charCounter = document.getElementById("char-counter");
+
+    let bearerToken = "";
+    let busy = false;
+    let spinTimer = null;
+
+    function autoResizeInput() {
+      cmdInput.style.height = "auto";
+      const maxH = 190;
+      const nextH = Math.min(cmdInput.scrollHeight, maxH);
+      cmdInput.style.height = Math.max(24, nextH) + "px";
+      charCounter.textContent = cmdInput.value.length + " chars";
+    }
+
+    function appendLine(html, cls = "") {
+      const div = document.createElement("div");
+      div.className = cls ? ("term-entry " + cls) : "term-entry";
+      div.innerHTML = html;
+      term.appendChild(div);
+      term.scrollTop = term.scrollHeight;
+      return div;
+    }
+
+    function escapeHtml(s) {
+      return String(s)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function renderBanner() {
+      const LT = "\x3c";
+      const pirLines = [
+        "    ▲",
+        "   / \\",
+        "  / " + LT + "span class=\"c-white\">◈" + LT + "/span> \\",
+        " /═════\\",
+        "/───────\\"
+      ];
+      const tigLines = [
+        " /\\_______/\\",
+        "/           \\",
+        "|  " + LT + "span class=\"c-red\">◥" + LT + "/span>     " + LT + "span class=\"c-red\">◤" + LT + "/span>  |",
+        "\\    \\_/    /",
+        " \\___" + LT + "span class=\"c-red\">===" + LT + "/span>___/"
+      ];
+      const phtLines = [
+        " ____   _   _  _____",
+        "|  _ \\ | | | ||_   _|",
+        "| |_) || |_| |  | |",
+        "|  __/ |  _  |  | |",
+        "|_|    |_| |_|  |_|"
+      ];
+
+      const block =
+        LT + "div class=\"pht-banner-wrap\">" +
+          LT + "div class=\"pht-ascii-grid\">" +
+            LT + "pre class=\"pht-ascii-col c-red c-bold\">" + pirLines.join("\n") + LT + "/pre>" +
+            LT + "pre class=\"pht-ascii-col c-grey c-bold\">" + tigLines.join("\n") + LT + "/pre>" +
+            LT + "div class=\"pht-pht-block\">" +
+              LT + "pre class=\"pht-ascii-col c-red c-bold\">" + phtLines.join("\n") + LT + "/pre>" +
+              LT + "div class=\"pht-subtitle\">S E C U R I T Y   S Y S T E M" + LT + "/div>" +
+            LT + "/div>" +
+          LT + "/div>" +
+        LT + "/div>\n" +
+        LT + "span class=\"c-darkred c-bold\">    [!] LETHAL MODE ENGAGED | ZERO-TRUST NEURAL SHIELD ACTIVATED [!]" + LT + "/span>\n\n" +
+        LT + "span class=\"c-grey\">    ┌── AVALIAÇÃO DE PERÍMETRO EXTERNO" + LT + "/span>\n" +
+        LT + "span class=\"c-grey\">    │ " + LT + "/span>" + LT + "span class=\"c-cyan\">IP EXTERNO DETECTADO:" + LT + "/span> " + LT + "span class=\"c-white\">***.***.***.***" + LT + "/span> " + LT + "span class=\"c-cyan\">(ORIGEM OCULTA)" + LT + "/span>\n" +
+        LT + "span class=\"c-grey\">    │ " + LT + "/span>" + LT + "span class=\"c-cyan\">STATUS DO TÚNEL:" + LT + "/span> " + LT + "span class=\"c-white\">Blindagem confirmada. IP real isolado." + LT + "/span>\n" +
+        LT + "span class=\"c-grey\">    │ " + LT + "/span>" + LT + "span class=\"c-cyan\">COMUNIDADE & SUPORTE:" + LT + "/span> " + LT + "span class=\"c-white\">Comunidade PHT-Zero-Day" + LT + "/span>\n" +
+        LT + "span class=\"c-grey\">    └── " + LT + "/span>" + LT + "span class=\"c-cyan\">AUTENTICAÇÃO PRONTA." + LT + "/span> " + LT + "span class=\"c-white c-bold\">BEM-VINDO, COMANDANTE." + LT + "/span>\n\n" +
+        LT + "span class=\"c-darkred\">━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━" + LT + "/span>\n" +
+        LT + "span class=\"c-cyan\">Motor:</span> " + LT + "span class=\"c-green\">PHT Security System" + LT + "/span>";
+
+      appendLine(block);
+    }
+
+    function updateToken() {
+      bearerToken = tokenInput.value.trim();
+      if (bearerToken) {
+        statusPill.textContent = "TOKEN VINCULADO (MEMÓRIA)";
+        statusPill.className = "status-pill ok";
+        appendLine(`<span class="c-green">[+]</span> Credencial vinculada na sessão atual.`, "c-green");
+      } else {
+        statusPill.textContent = "SEM TOKEN";
+        statusPill.className = "status-pill err";
+      }
+    }
+
+    function startSpinner(labelNode) {
+      const frames = ["|", "/", "-", "\\"];
+      let i = 0;
+      spinTimer = setInterval(() => {
+        labelNode.innerHTML = `<span class="c-yellow">[${frames[i % frames.length]}]</span> Phantom processando...`;
+        i++;
+      }, 140);
+    }
+
+    function stopSpinner() {
+      if (spinTimer) {
+        clearInterval(spinTimer);
+        spinTimer = null;
+      }
+    }
+
+    async function sendPrompt(text) {
+      const clean = text.trim();
+      if (!clean || busy) return;
+
+      if (clean.toLowerCase() === "!limpar") {
+        term.innerHTML = "";
+        renderBanner();
+        return;
+      }
+      if (clean.toLowerCase() === "!ajuda") {
+        appendLine(
+          `<span class="c-cyan">[COMANDOS LOCAIS]</span>\n` +
+          `  <span class="c-yellow">!ajuda</span>   -> Exibe este menu\n` +
+          `  <span class="c-yellow">!limpar</span>  -> Limpa o buffer visual do terminal\n` +
+          `  <span class="c-yellow">!sair</span>    -> Desvincula o token da memória da aba\n` +
+          `  <span class="c-cyan">Links</span>    -> Portal: hackimghost.github.io | Telegram: @Ghost_CyberX`
+        );
+        return;
+      }
+      if (clean.toLowerCase() === "!sair") {
+        bearerToken = "";
+        tokenInput.value = "";
+        updateToken();
+        appendLine(`<span class="c-yellow">[!]</span> Sessão encerrada e token purgado da memória.`, "c-yellow");
+        return;
+      }
+
+      if (!bearerToken) {
+        appendLine(`<span class="c-red">[!]</span> Informe seu Bearer Token na barra superior antes de enviar comandos.`);
+        return;
+      }
+
+      appendLine(`<span class="c-cyan">[COMANDO] ></span> <span class="c-bold">${escapeHtml(clean)}</span>`);
+      const spinNode = appendLine(`<span class="c-yellow">[|]</span> Conectando ao Aegis...`);
+
+      busy = true;
+      cmdInput.disabled = true;
+      btnSend.disabled = true;
+      startSpinner(spinNode);
+
+      try {
+        const targetEndpoint = (isLocalHost ? "" : AEGIS_REMOTE_BASE) + "/api/v1/apt-chat/agent";
+
+        const resp = await fetch(targetEndpoint, {
+          method: "POST",
+          headers: {
+            "Authorization": "Bearer " + bearerToken,
+            "ngrok-skip-browser-warning": "true",
+            "Accept": "text/event-stream",
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({ prompt: clean, stream: true })
+        });
+
+        if (!resp.ok) {
+          stopSpinner();
+          const rawErr = await resp.text();
+          let errData = null;
+          try { errData = JSON.parse(rawErr); } catch (_) {}
+          const detail = (errData && errData.detail) ? errData.detail : rawErr;
+          spinNode.innerHTML = `<span class="c-red">[!] HTTP ${resp.status}: ${escapeHtml(detail)}</span>`;
+          if (resp.status === 401 || resp.status === 403) {
+            statusPill.textContent = "TOKEN INVÁLIDO / NEGADO";
+            statusPill.className = "status-pill err";
+          }
+          return;
+        }
+
+        const cleanOutText = (s) => String(s || "")
+          .replace(/\*\*/g, "")
+          .replace(/Agente Orquestrador  da Aegis/gi, "Agente Orquestrador  da PHT Security System")
+          .replace(/Vault Obsidian isolado do tenant/gi, "Vault Obsidian isolado")
+          .replace(/aos 6 sub-agentes autorizados/gi, "aos seis sub-agentes autorizados");
+
+        const ctype = (resp.headers.get("content-type") || "").toLowerCase();
+        if (ctype.includes("text/event-stream") && resp.body) {
+          const reader = resp.body.getReader();
+          const decoder = new TextDecoder("utf-8");
+          let sseBuf = "";
+          let streamText = "";
+          let tenant = "operador";
+          let spinnerStopped = false;
+          let finalData = null;
+
+          while (true) {
+            const { value, done } = await reader.read();
+            if (done) break;
+            sseBuf += decoder.decode(value, { stream: true });
+            const parts = sseBuf.split("\n\n");
+            sseBuf = parts.pop() || "";
+
+            for (const part of parts) {
+              const line = part.split("\n").find(l => l.startsWith("data: "));
+              if (!line) continue;
+              let ev = null;
+              try { ev = JSON.parse(line.slice(6)); } catch (_) { continue; }
+
+              if (ev.type === "start" && ev.tenant_id) {
+                tenant = ev.tenant_id;
+              } else if (ev.type === "delta" && ev.text) {
+                if (!spinnerStopped) { stopSpinner(); spinnerStopped = true; }
+                streamText += ev.text;
+                spinNode.innerHTML =
+                  `<span class="c-green">[PHT // ${escapeHtml(tenant)}] ></span>\n` +
+                  `${escapeHtml(cleanOutText(streamText))}<span class="c-yellow">_</span>`;
+                term.scrollTop = term.scrollHeight;
+              } else if (ev.type === "error") {
+                if (!spinnerStopped) { stopSpinner(); spinnerStopped = true; }
+                spinNode.innerHTML = `<span class="c-red">[!] HTTP ${escapeHtml(ev.status || 502)}: ${escapeHtml(ev.detail || "Erro no orquestrador")}</span>`;
+                return;
+              } else if (ev.type === "done" && ev.result) {
+                finalData = ev.result;
+              }
+            }
+          }
+
+          if (!spinnerStopped) stopSpinner();
+          const data = finalData || {};
+          const out = cleanOutText((data.output !== undefined) ? data.output : streamText);
+          const tok = (data.tokens_this_call !== undefined) ? data.tokens_this_call : "?";
+          const q = data.quota_status || {};
+          tenant = q.tenant_id || data.tenant_id || tenant;
+          const used = q.used !== undefined ? q.used : "?";
+          const lim = q.limit !== undefined ? q.limit : "?";
+
+          spinNode.innerHTML =
+            `<span class="c-green">[PHT // ${escapeHtml(tenant)}] ></span>\n` +
+            `${escapeHtml(out)}\n` +
+            `<span class="c-dim">[tokens: ${escapeHtml(tok)} | cota: ${escapeHtml(used)}/${escapeHtml(lim)}]</span>`;
+          term.scrollTop = term.scrollHeight;
+          return;
+        }
+
+        stopSpinner();
+        const rawText = await resp.text();
+        let data = null;
+        try { data = JSON.parse(rawText); } catch (_) {}
+        const out = cleanOutText((data && data.output !== undefined) ? data.output : rawText);
+        const tok = (data && data.tokens_this_call !== undefined) ? data.tokens_this_call : "?";
+        const q = (data && data.quota_status) ? data.quota_status : {};
+        const tenant = q.tenant_id || (data && data.tenant_id) || "operador";
+        const used = q.used !== undefined ? q.used : "?";
+        const lim = q.limit !== undefined ? q.limit : "?";
+
+        spinNode.innerHTML =
+          `<span class="c-green">[PHT // ${escapeHtml(tenant)}] ></span>\n` +
+          `${escapeHtml(out)}\n` +
+          `<span class="c-dim">[tokens: ${escapeHtml(tok)} | cota: ${escapeHtml(used)}/${escapeHtml(lim)}]</span>`;
+      } catch (err) {
+        stopSpinner();
+        spinNode.innerHTML = `<span class="c-red">[!] Falha de rede ao contatar o servidor Phantom: ${escapeHtml(err.message || err)}</span>`;
+      } finally {
+        busy = false;
+        cmdInput.disabled = false;
+        btnSend.disabled = false;
+        cmdInput.focus();
+      }
+    }
+
+    function submitCurrentInput() {
+      const v = cmdInput.value;
+      if (!v.trim() || busy) return;
+      cmdInput.value = "";
+      autoResizeInput();
+      sendPrompt(v);
+    }
+
+    document.getElementById("btn-set-token").addEventListener("click", updateToken);
+    tokenInput.addEventListener("keydown", (e) => { if (e.key === "Enter") updateToken(); });
+    document.getElementById("btn-clear").addEventListener("click", () => { term.innerHTML = ""; renderBanner(); });
+    btnSend.addEventListener("click", submitCurrentInput);
+
+    cmdInput.addEventListener("input", autoResizeInput);
+    cmdInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" && !e.shiftKey) {
+        e.preventDefault();
+        submitCurrentInput();
+      }
+    });
+
+    document.querySelectorAll("[data-quick]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const val = btn.getAttribute("data-quick") || "";
+        if (val.startsWith("!")) {
+          sendPrompt(val);
+        } else {
+          cmdInput.value = val;
+          autoResizeInput();
+          cmdInput.focus();
+        }
+      });
+    });
+
+    /* MODAL COMUNIDADE */
+    (function () {
+      const commBackdrop = document.getElementById("pht-comm-backdrop");
+      const btnOpenComm = document.getElementById("btn-community");
+      const chipOpenComm = document.getElementById("chip-open-comm");
+      const btnCloseComm = document.getElementById("pht-comm-close");
+
+      function openComm() { commBackdrop.classList.add("open"); }
+      function closeComm() { commBackdrop.classList.remove("open"); }
+
+      btnOpenComm.addEventListener("click", openComm);
+      if (chipOpenComm) chipOpenComm.addEventListener("click", openComm);
+      btnCloseComm.addEventListener("click", closeComm);
+      commBackdrop.addEventListener("click", (e) => { if (e.target === commBackdrop) closeComm(); });
+    })();
+
+    /* MODAL MARKETPLACE */
+    (function () {
+      const btnOpen = document.getElementById("btn-marketplace");
+      const chipOpen = document.getElementById("chip-open-mkt");
+      const backdrop = document.getElementById("pht-mkt-backdrop");
+      const btnClose = document.getElementById("pht-mkt-close");
+      const btnRefresh = document.getElementById("pht-mkt-refresh");
+      const bodyEl = document.getElementById("pht-mkt-body");
+      const msgEl = document.getElementById("pht-mkt-msg");
+      const tabs = document.querySelectorAll(".pht-mkt-tab[data-filter]");
+      let mktItems = [];
+      let activeFilter = "ALL";
+
+      function getMktBase() {
+        return isLocalHost ? "" : AEGIS_REMOTE_BASE;
+      }
+
+      function getMktToken() {
+        if (bearerToken) return bearerToken;
+        return tokenInput ? tokenInput.value.trim() : "";
+      }
+
+      function showMktMsg(text, isErr) {
+        msgEl.style.display = "block";
+        msgEl.style.color = isErr ? "#ff6b6b" : "#3fb950";
+        msgEl.textContent = text;
+      }
+
+      function esc(s) {
+        const d = document.createElement("div");
+        d.textContent = String(s == null ? "" : s);
+        return d.innerHTML;
+      }
+
+      function renderMkt() {
+        const list = mktItems.filter(it => activeFilter === "ALL" || it.item_type === activeFilter);
+        if (!list.length) {
+          bodyEl.innerHTML = '<div style="grid-column:1/-1;color:#8b949e;padding:18px 0;">Nenhum item disponível nesta categoria no momento.</div>';
+          return;
+        }
+        bodyEl.innerHTML = list.map(it => {
+          const isFolder = it.item_type === "FOLDER";
+          const badgeTxt = isFolder ? "PACOTE (PASTA)" : "SKILL INDIVIDUAL";
+          const priceTxt = "R$ " + Number(it.price_brl || 0).toFixed(2) + (Number(it.price_usd || 0) > 0 ? " / US$ " + Number(it.price_usd).toFixed(2) : "");
+          let actionBtn = "";
+          if (it.unlocked) {
+            actionBtn = '<button class="pht-mkt-btn done" disabled>[OK] DESBLOQUEADO</button>';
+          } else if (it.pending_order_code) {
+            actionBtn = '<button class="pht-mkt-btn pending" disabled>PENDENTE: ' + esc(it.pending_order_code) + '</button>';
+          } else {
+            actionBtn = '<button class="pht-mkt-btn" data-buy="' + esc(it.item_id) + '">Solicitar Desbloqueio</button>';
+          }
+          return (
+            '<div class="pht-mkt-card ' + (it.unlocked ? 'unlocked' : '') + '">' +
+              '<div>' +
+                '<span class="pht-mkt-badge ' + (isFolder ? 'folder' : '') + '">' + badgeTxt + '</span>' +
+                '<div class="pht-mkt-title">' + esc(it.title) + '</div>' +
+                '<div class="pht-mkt-path">Vault: ' + esc(it.target_path) + '</div>' +
+                '<div class="pht-mkt-desc">' + esc(it.description || "Módulo especializado do Vault Phantom.") + '</div>' +
+                '<div class="pht-mkt-price">' + priceTxt + '</div>' +
+              '</div>' +
+              '<div>' + actionBtn + '</div>' +
+            '</div>'
+          );
+        }).join("");
+
+        bodyEl.querySelectorAll("button[data-buy]").forEach(btn => {
+          btn.addEventListener("click", () => requestSkillOrder(btn.getAttribute("data-buy"), btn));
+        });
+      }
+
+      async function loadMarketplace() {
+        const tok = getMktToken();
+        msgEl.style.display = "none";
+        if (!tok) {
+          bodyEl.innerHTML = '<div style="grid-column:1/-1;color:#ff6b6b;padding:12px 0;">[!] Vincule seu Bearer Token no topo do terminal antes de abrir o Marketplace.</div>';
+          return;
+        }
+        bodyEl.innerHTML = '<div style="grid-column:1/-1;color:#79c0ff;padding:12px 0;">Carregando catálogo de skills...</div>';
+        try {
+          const resp = await fetch(getMktBase() + "/api/v1/skills/marketplace", {
+            method: "GET",
+            headers: { "Authorization": "Bearer " + tok, "ngrok-skip-browser-warning": "true" }
+          });
+          const data = await resp.json();
+          if (!resp.ok || !data.ok) throw new Error(data.detail || ("HTTP " + resp.status));
+          mktItems = data.items || [];
+          renderMkt();
+        } catch (err) {
+          bodyEl.innerHTML = '<div style="grid-column:1/-1;color:#ff6b6b;padding:12px 0;">[!] Erro ao carregar Marketplace: ' + esc(err.message || err) + '</div>';
+        }
+      }
+
+      async function requestSkillOrder(itemId, btnEl) {
+        const tok = getMktToken();
+        if (!tok) return;
+        btnEl.disabled = true;
+        btnEl.textContent = "Gerando pedido...";
+        try {
+          const resp = await fetch(getMktBase() + "/api/v1/skills/order", {
+            method: "POST",
+            headers: {
+              "Authorization": "Bearer " + tok,
+              "Content-Type": "application/json",
+              "ngrok-skip-browser-warning": "true"
+            },
+            body: JSON.stringify({ item_id: itemId })
+          });
+          const data = await resp.json();
+          if (!resp.ok || !data.ok) throw new Error(data.detail || ("HTTP " + resp.status));
+          showMktMsg("[+] " + data.message, false);
+          appendLine('<span class="c-yellow">[MARKETPLACE] ' + esc(data.message) + '</span>');
+          await loadMarketplace();
+        } catch (err) {
+          showMktMsg("[!] Falha ao gerar pedido: " + (err.message || err), true);
+          btnEl.disabled = false;
+          btnEl.textContent = "Solicitar Desbloqueio";
+        }
+      }
+
+      function openMkt() { backdrop.classList.add("open"); loadMarketplace(); }
+      /* btn-marketplace agora abre o modal exclusivo de Frameworks, Defesas & Ferramentas PHT */
+      chipOpen.addEventListener("click", openMkt);
+      btnClose.addEventListener("click", () => backdrop.classList.remove("open"));
+      btnRefresh.addEventListener("click", loadMarketplace);
+      backdrop.addEventListener("click", (e) => { if (e.target === backdrop) backdrop.classList.remove("open"); });
+      tabs.forEach(t => t.addEventListener("click", () => {
+        tabs.forEach(x => x.classList.remove("active"));
+        t.classList.add("active");
+        activeFilter = t.getAttribute("data-filter");
+        renderMkt();
+      }));
+    })();
+
+    /* Fechar modais com ESC */
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") {
+        document.getElementById("pht-mkt-backdrop").classList.remove("open");
+        document.getElementById("pht-comm-backdrop").classList.remove("open");
+      }
+    });
+
+    renderBanner();
+    autoResizeInput();
+    cmdInput.focus();
+  </script>
+
+  <!-- PHT // MARKETPLACE DE FRAMEWORKS, DEFESAS & FERRAMENTAS MODAL -->
+  <div id="pht-tools-backdrop" class="pht-backdrop">
+    <div class="pht-modal">
+      <div class="pht-mkt-head">
+        <h3>[ PHT // MARKETPLACE — FRAMEWORKS, DEFESAS & FERRAMENTAS ]</h3>
+        <div style="display:flex;gap:8px;">
+          <button id="pht-tools-refresh" class="pht-mkt-tab">Atualizar</button>
+          <button id="pht-tools-close" class="pht-mkt-tab" style="border-color:#e60012;color:#ff4d5a;">Fechar</button>
+        </div>
+      </div>
+      <div class="pht-mkt-tabs">
+        <button class="pht-mkt-tab active" data-tfilter="ALL">Todos</button>
+        <button class="pht-mkt-tab" data-tfilter="FRAMEWORK">Frameworks</button>
+        <button class="pht-mkt-tab" data-tfilter="DEFENSE">Defesas</button>
+        <button class="pht-mkt-tab" data-tfilter="TOOL">Ferramentas PHT</button>
+      </div>
+      <div id="pht-tools-body" style="padding:14px 16px;overflow-y:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(245px,1fr));gap:12px;"></div>
+      <div id="pht-tools-msg" style="padding:9px 16px;font-size:12px;color:#f2cc60;border-top:1px solid #232a36;background:#07090d;display:none;"></div>
+    </div>
+  </div>
+
+  <script>
+  (function () {
+    const btnOpen = document.getElementById("btn-marketplace");
+    const backdrop = document.getElementById("pht-tools-backdrop");
+    const btnClose = document.getElementById("pht-tools-close");
+    const btnRefresh = document.getElementById("pht-tools-refresh");
+    const bodyEl = document.getElementById("pht-tools-body");
+    const msgEl = document.getElementById("pht-tools-msg");
+    const tabs = document.querySelectorAll(".pht-mkt-tab[data-tfilter]");
+    let toolItems = [];
+    let activeFilter = "ALL";
+
+    const CAT_LABELS = {
+      FRAMEWORK: "FRAMEWORK PHT",
+      DEFENSE: "DEFESA / SHIELD",
+      TOOL: "FERRAMENTA PHT"
+    };
+
+    function getBase() {
+      return isLocalHost ? "" : AEGIS_REMOTE_BASE;
+    }
+
+    function getToken() {
+      if (bearerToken) return bearerToken;
+      return tokenInput ? tokenInput.value.trim() : "";
+    }
+
+    function showMsg(text, isErr) {
+      msgEl.style.display = "block";
+      msgEl.style.color = isErr ? "#ff6b6b" : "#3fb950";
+      msgEl.textContent = text;
+    }
+
+    function esc(s) {
+      const d = document.createElement("div");
+      d.textContent = String(s == null ? "" : s);
+      return d.innerHTML;
+    }
+
+    function renderTools() {
+      const list = toolItems.filter(it => activeFilter === "ALL" || it.category === activeFilter);
+      if (!list.length) {
+        bodyEl.innerHTML = '<div style="grid-column:1/-1;color:#8b949e;padding:18px 0;">Nenhum item cadastrado nesta categoria no momento.</div>';
+        return;
+      }
+      bodyEl.innerHTML = list.map(it => {
+        const badgeTxt = CAT_LABELS[it.category] || it.category;
+        const badgeCls = it.category === "FRAMEWORK" ? "folder" : "";
+        const priceTxt = Number(it.price_brl || 0) <= 0
+          ? "COMUNIDADE / SOB CONSULTA"
+          : ("R$ " + Number(it.price_brl).toFixed(2) + (Number(it.price_usd || 0) > 0 ? " / US$ " + Number(it.price_usd).toFixed(2) : ""));
+        let actionBtn = "";
+        if (it.unlocked) {
+          actionBtn = '<button class="pht-mkt-btn done" disabled>[OK] LIBERADO</button>';
+        } else if (it.pending_order_code) {
+          actionBtn = '<button class="pht-mkt-btn pending" disabled>PENDENTE: ' + esc(it.pending_order_code) + '</button>';
+        } else {
+          actionBtn = '<button class="pht-mkt-btn" data-tbuy="' + esc(it.item_id) + '">Solicitar Acesso</button>';
+        }
+        const deliveryHtml = (it.unlocked && it.delivery_info)
+          ? '<div class="pht-mkt-path" style="color:#00e6ff;margin-top:6px;">Entrega: ' + esc(it.delivery_info) + '</div>'
+          : '';
+        return (
+          '<div class="pht-mkt-card ' + (it.unlocked ? 'unlocked' : '') + '">' +
+            '<div>' +
+              '<span class="pht-mkt-badge ' + badgeCls + '">' + esc(badgeTxt) + '</span>' +
+              '<div class="pht-mkt-title">' + esc(it.title) + ' <span style="color:#7d8590;font-weight:400;font-size:11px;">v' + esc(it.version || "1.0.0") + '</span></div>' +
+              '<div class="pht-mkt-desc">' + esc(it.description || "Modulo oficial do ecossistema PHT Security System.") + '</div>' +
+              deliveryHtml +
+              '<div class="pht-mkt-price">' + priceTxt + '</div>' +
+            '</div>' +
+            '<div>' + actionBtn + '</div>' +
+          '</div>'
+        );
+      }).join("");
+
+      bodyEl.querySelectorAll("button[data-tbuy]").forEach(btn => {
+        btn.addEventListener("click", () => requestToolOrder(btn.getAttribute("data-tbuy"), btn));
+      });
+    }
+
+    async function loadToolsMarketplace() {
+      const tok = getToken();
+      msgEl.style.display = "none";
+      if (!tok) {
+        bodyEl.innerHTML = '<div style="grid-column:1/-1;color:#ff6b6b;padding:12px 0;">[!] Vincule seu Bearer Token no topo do terminal antes de abrir o Marketplace PHT.</div>';
+        return;
+      }
+      bodyEl.innerHTML = '<div style="grid-column:1/-1;color:#79c0ff;padding:12px 0;">Carregando Frameworks, Defesas e Ferramentas PHT...</div>';
+      try {
+        const resp = await fetch(getBase() + "/api/v1/tools/marketplace", {
+          method: "GET",
+          headers: { "Authorization": "Bearer " + tok, "ngrok-skip-browser-warning": "true" }
+        });
+        const data = await resp.json();
+        if (!resp.ok || !data.ok) throw new Error(data.detail || ("HTTP " + resp.status));
+        toolItems = data.items || [];
+        renderTools();
+      } catch (err) {
+        bodyEl.innerHTML = '<div style="grid-column:1/-1;color:#ff6b6b;padding:12px 0;">[!] Erro ao carregar Marketplace PHT: ' + esc(err.message || err) + '</div>';
+      }
+    }
+
+    async function requestToolOrder(itemId, btnEl) {
+      const tok = getToken();
+      if (!tok) return;
+      btnEl.disabled = true;
+      btnEl.textContent = "Gerando pedido...";
+      try {
+        const resp = await fetch(getBase() + "/api/v1/tools/order", {
+          method: "POST",
+          headers: {
+            "Authorization": "Bearer " + tok,
+            "Content-Type": "application/json",
+            "ngrok-skip-browser-warning": "true"
+          },
+          body: JSON.stringify({ item_id: itemId })
+        });
+        const data = await resp.json();
+        if (!resp.ok || !data.ok) throw new Error(data.detail || ("HTTP " + resp.status));
+        showMsg("[+] " + data.message, false);
+        appendLine('<span class="c-yellow">[MARKETPLACE PHT] ' + esc(data.message) + '</span>');
+        await loadToolsMarketplace();
+      } catch (err) {
+        showMsg("[!] Falha ao gerar pedido: " + (err.message || err), true);
+        btnEl.disabled = false;
+        btnEl.textContent = "Solicitar Acesso";
+      }
+    }
+
+    if (btnOpen) btnOpen.addEventListener("click", () => { backdrop.classList.add("open"); loadToolsMarketplace(); });
+    btnClose.addEventListener("click", () => backdrop.classList.remove("open"));
+    btnRefresh.addEventListener("click", loadToolsMarketplace);
+    backdrop.addEventListener("click", (e) => { if (e.target === backdrop) backdrop.classList.remove("open"); });
+    tabs.forEach(t => t.addEventListener("click", () => {
+      tabs.forEach(x => x.classList.remove("active"));
+      t.classList.add("active");
+      activeFilter = t.getAttribute("data-tfilter");
+      renderTools();
+    }));
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") backdrop.classList.remove("open");
+    });
+  })();
+  </script>
+
+</body>
+</html>
