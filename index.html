@@ -800,6 +800,7 @@
       <input id="token-input" type="password" placeholder="Cole seu Bearer Token de acesso" autocomplete="off" />
       <button class="primary" id="btn-set-token">Vincular Token</button>
       <button id="btn-clear">Limpar Tela</button>
+      <button id="btn-byo-motor" style="border:1px solid #00e6ff;color:#00e6ff;background:#071a22;font-weight:bold;">⚡ Motor</button>
       <button class="cyber-btn" id="btn-community">Comunidade</button>
       <button class="market-btn" id="btn-marketplace">Marketplace</button>
       <span id="session-status" class="status-pill">SEM TOKEN</span>
@@ -903,7 +904,7 @@
   </div>
 
   <script>
-    const AEGIS_REMOTE_BASE = "https://favorite-justice-posted.ngrok-free.dev";
+    const AEGIS_REMOTE_BASE = "https://ghost.tailc7baf6.ts.net";
     const isLocalHost = ["127.0.0.1", "localhost"].includes(window.location.hostname);
 
     const term = document.getElementById("terminal");
@@ -1065,7 +1066,6 @@
           method: "POST",
           headers: {
             "Authorization": "Bearer " + bearerToken,
-            "ngrok-skip-browser-warning": "true",
             "Accept": "text/event-stream",
             "Content-Type": "application/json"
           },
@@ -1309,7 +1309,7 @@
         try {
           const resp = await fetch(getMktBase() + "/api/v1/skills/marketplace", {
             method: "GET",
-            headers: { "Authorization": "Bearer " + tok, "ngrok-skip-browser-warning": "true" }
+            headers: { "Authorization": "Bearer " + tok }
           });
           const data = await resp.json();
           if (!resp.ok || !data.ok) throw new Error(data.detail || ("HTTP " + resp.status));
@@ -1331,7 +1331,6 @@
             headers: {
               "Authorization": "Bearer " + tok,
               "Content-Type": "application/json",
-              "ngrok-skip-browser-warning": "true"
             },
             body: JSON.stringify({ item_id: itemId })
           });
@@ -1487,7 +1486,7 @@
       try {
         const resp = await fetch(getBase() + "/api/v1/tools/marketplace", {
           method: "GET",
-          headers: { "Authorization": "Bearer " + tok, "ngrok-skip-browser-warning": "true" }
+          headers: { "Authorization": "Bearer " + tok }
         });
         const data = await resp.json();
         if (!resp.ok || !data.ok) throw new Error(data.detail || ("HTTP " + resp.status));
@@ -1509,7 +1508,6 @@
           headers: {
             "Authorization": "Bearer " + tok,
             "Content-Type": "application/json",
-            "ngrok-skip-browser-warning": "true"
           },
           body: JSON.stringify({ item_id: itemId })
         });
@@ -1540,6 +1538,302 @@
     });
   })();
   </script>
+
+
+<!-- PHT // SELETOR DE MOTOR BYO-GPU -->
+<style>
+  #pht-gpu-backdrop {
+    display: none; position: fixed; inset: 0; z-index: 9999;
+    background: rgba(3, 5, 9, 0.86); backdrop-filter: blur(4px);
+    align-items: center; justify-content: center; padding: 16px;
+  }
+  #pht-gpu-backdrop.open { display: flex; }
+  #pht-gpu-modal {
+    width: 100%; max-width: 640px; background: #0d1117;
+    border: 1px solid #00e6ff; border-radius: 8px;
+    box-shadow: 0 0 28px rgba(0, 230, 255, 0.22);
+    font-family: monospace; color: #e6edf3; overflow: hidden;
+  }
+  .pht-gpu-head {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 12px 16px; border-bottom: 1px solid #232a36; background: #07090d;
+  }
+  .pht-gpu-head h3 { margin: 0; font-size: 14px; color: #00e6ff; }
+  .pht-gpu-body { padding: 16px; display: flex; flex-direction: column; gap: 14px; }
+  .pht-gpu-status {
+    background: #07090d; border: 1px solid #232a36; border-radius: 6px;
+    padding: 10px 12px; font-size: 12px; white-space: pre-wrap; color: #c9d1d9;
+    min-height: 58px;
+  }
+  .pht-gpu-slots { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+  .pht-gpu-slot-btn {
+    padding: 8px 6px; border-radius: 5px; border: 1px solid #2a3342;
+    background: #121822; color: #e6edf3; font-family: monospace;
+    font-size: 12px; font-weight: bold; cursor: pointer;
+  }
+  .pht-gpu-slot-btn:hover { border-color: #00e6ff; color: #00e6ff; }
+  .pht-gpu-input {
+    width: 100%; box-sizing: border-box; padding: 9px 10px;
+    background: #07090d; border: 1px solid #2a3342; border-radius: 5px;
+    color: #e6edf3; font-family: monospace; font-size: 12px;
+  }
+  .pht-gpu-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+  .pht-gpu-primary {
+    flex: 1; padding: 9px 12px; border-radius: 5px; border: 1px solid #00e6ff;
+    background: #004e5a; color: #fff; font-family: monospace;
+    font-size: 12px; font-weight: bold; cursor: pointer;
+  }
+  .pht-gpu-primary:hover { background: #006f80; }
+  .pht-gpu-sec {
+    padding: 6px 10px; border-radius: 4px; border: 1px solid #2a3342;
+    background: #121822; color: #c9d1d9; font-family: monospace;
+    font-size: 12px; cursor: pointer;
+  }
+  #pht-gpu-msg { font-size: 12px; min-height: 18px; }
+</style>
+
+<div id="pht-gpu-backdrop">
+  <div id="pht-gpu-modal">
+    <div class="pht-gpu-head">
+      <h3>[ ⚡ PHANTOM // SELETOR DE MOTOR GPU ]</h3>
+      <div style="display:flex;gap:8px;">
+        <button id="pht-gpu-refresh" class="pht-gpu-sec">Atualizar</button>
+        <button id="pht-gpu-close" class="pht-gpu-sec" style="border-color:#e60012;color:#ff4d5a;">Fechar</button>
+      </div>
+    </div>
+    <div class="pht-gpu-body">
+      <div>
+        <div style="font-size:11px;color:#8b949e;margin-bottom:6px;">STATUS ATUAL DOS SEUS MOTORES:</div>
+        <div id="pht-gpu-status" class="pht-gpu-status">Carregando...</div>
+      </div>
+
+      <div>
+        <div style="font-size:11px;color:#8b949e;margin-bottom:6px;">ALTERNAR MOTOR ATIVO (1 CLIQUE):</div>
+        <div class="pht-gpu-slots">
+          <button class="pht-gpu-slot-btn" data-slot="kaggle">KAGGLE</button>
+          <button class="pht-gpu-slot-btn" data-slot="colab">COLAB</button>
+          <button class="pht-gpu-slot-btn" data-slot="vast">VAST.AI</button>
+          <button class="pht-gpu-slot-btn" data-slot="auto">AUTO</button>
+        </div>
+      </div>
+
+      <div>
+        <div style="font-size:11px;color:#8b949e;margin-bottom:6px;">CONECTAR NOVA SESSAO (COLE A LINHA DO NOTEBOOK):</div>
+        <input id="pht-gpu-cmd" class="pht-gpu-input" type="text"
+               placeholder="!conectar_gpu kaggle https://xxxx.trycloudflare.com/v1 pht_gpu_..." />
+      </div>
+
+      <div class="pht-gpu-actions">
+        <button id="pht-gpu-connect" class="pht-gpu-primary">⚡ Conectar GPU (Handshake)</button>
+      </div>
+      <div id="pht-gpu-msg"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  const btnOpen = document.getElementById("btn-byo-motor");
+  const backdrop = document.getElementById("pht-gpu-backdrop");
+  const btnClose = document.getElementById("pht-gpu-close");
+  const btnRefresh = document.getElementById("pht-gpu-refresh");
+  const btnConnect = document.getElementById("pht-gpu-connect");
+  const statusEl = document.getElementById("pht-gpu-status");
+  const cmdInput = document.getElementById("pht-gpu-cmd");
+  const msgEl = document.getElementById("pht-gpu-msg");
+
+  function getBase() {
+    if (typeof isLocalHost !== "undefined" && typeof AEGIS_REMOTE_BASE !== "undefined") {
+      return isLocalHost ? "" : AEGIS_REMOTE_BASE;
+    }
+    return "";
+  }
+
+  function getToken() {
+    if (typeof bearerToken !== "undefined" && bearerToken) return bearerToken;
+    if (typeof sessionToken !== "undefined" && sessionToken) return sessionToken;
+    const inp = document.getElementById("token-input");
+    return inp ? inp.value.trim() : "";
+  }
+
+  function setMsg(text, isErr) {
+    msgEl.style.color = isErr ? "#ff6b6b" : "#3fb950";
+    msgEl.textContent = text || "";
+  }
+
+  async function sendMotorCmd(cmd) {
+    const tok = getToken();
+    if (!tok) {
+      setMsg("[!] Vincule seu Bearer Token no topo do terminal primeiro.", true);
+      return null;
+    }
+    const resp = await fetch(getBase() + "/api/v1/apt-chat/agent", {
+      method: "POST",
+      headers: {
+        "Authorization": "Bearer " + tok,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({ prompt: cmd, stream: false })
+    });
+    const data = await resp.json();
+    if (!resp.ok) throw new Error(data.detail || ("HTTP " + resp.status));
+    return data.output || JSON.stringify(data);
+  }
+
+  async function refreshStatus() {
+    setMsg("", false);
+    statusEl.textContent = "Consultando motores...";
+    try {
+      const out = await sendMotorCmd("!meu_motor");
+      if (out !== null) statusEl.textContent = out;
+    } catch (err) {
+      statusEl.textContent = "[!] Erro: " + (err.message || err);
+    }
+  }
+
+  document.querySelectorAll(".pht-gpu-slot-btn").forEach(btn => {
+    btn.addEventListener("click", async () => {
+      const slot = btn.getAttribute("data-slot");
+      setMsg("Alternando para " + slot.toUpperCase() + "...", false);
+      try {
+        const out = await sendMotorCmd("!meu_motor " + slot);
+        if (out !== null) {
+          setMsg(out, out.startsWith("[!]"));
+          await refreshStatus();
+        }
+      } catch (err) {
+        setMsg("[!] Erro: " + (err.message || err), true);
+      }
+    });
+  });
+
+  btnConnect.addEventListener("click", async () => {
+    const raw = (cmdInput.value || "").trim();
+    if (!raw.toLowerCase().startsWith("!conectar_gpu ")) {
+      setMsg("[!] Cole a linha completa comecando com !conectar_gpu ...", true);
+      return;
+    }
+    btnConnect.disabled = true;
+    setMsg("Validando handshake e Anti-SSRF...", false);
+    try {
+      const out = await sendMotorCmd(raw);
+      if (out !== null) {
+        const isErr = out.startsWith("[!]");
+        setMsg(out, isErr);
+        if (!isErr) cmdInput.value = "";
+        await refreshStatus();
+      }
+    } catch (err) {
+      setMsg("[!] Falha no handshake: " + (err.message || err), true);
+    } finally {
+      btnConnect.disabled = false;
+    }
+  });
+
+  btnOpen.addEventListener("click", () => { backdrop.classList.add("open"); refreshStatus(); });
+  btnClose.addEventListener("click", () => backdrop.classList.remove("open"));
+  btnRefresh.addEventListener("click", refreshStatus);
+  backdrop.addEventListener("click", (e) => { if (e.target === backdrop) backdrop.classList.remove("open"); });
+})();
+</script>
+
+
+<!-- PHT // OPSEC TOKEN SHIELD (OCULTA TAMANHO E CARACTERES DO TOKEN) -->
+<style id="pht-opsec-token-style">
+  #pht-opsec-token-shield {
+    display: none;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-width: 178px;
+    padding: 6px 12px;
+    border-radius: 5px;
+    border: 1px solid #00e6ff;
+    background: linear-gradient(90deg, rgba(0, 230, 255, 0.14), rgba(7, 26, 34, 0.96));
+    color: #00e6ff;
+    font-family: monospace;
+    font-size: 12px;
+    font-weight: bold;
+    letter-spacing: 0.6px;
+    cursor: pointer;
+    user-select: none;
+    box-shadow: 0 0 12px rgba(0, 230, 255, 0.22);
+    transition: all 0.15s ease;
+  }
+  #pht-opsec-token-shield:hover {
+    background: rgba(0, 230, 255, 0.22);
+    box-shadow: 0 0 16px rgba(0, 230, 255, 0.35);
+  }
+  #pht-opsec-token-shield.pending {
+    border-color: #f2cc60;
+    color: #f2cc60;
+    background: linear-gradient(90deg, rgba(242, 204, 96, 0.14), rgba(32, 24, 6, 0.96));
+    box-shadow: 0 0 10px rgba(242, 204, 96, 0.18);
+  }
+</style>
+<script>
+(function () {
+  const inp = document.getElementById("token-input");
+  const btn = document.getElementById("btn-set-token");
+  if (!inp) return;
+
+  const shield = document.createElement("div");
+  shield.id = "pht-opsec-token-shield";
+  shield.title = "OpSec ativo — clique para trocar o token";
+  inp.parentNode.insertBefore(shield, inp.nextSibling);
+
+  function lockShield(linked) {
+    if (!inp.value || !inp.value.trim()) {
+      shield.style.display = "none";
+      inp.style.display = "";
+      return;
+    }
+    inp.style.display = "none";
+    shield.style.display = "inline-flex";
+    if (linked) {
+      shield.classList.remove("pending");
+      shield.textContent = "🔒 OPSEC •••• [BLINDADO]";
+    } else {
+      shield.classList.add("pending");
+      shield.textContent = "🔒 OPSEC •••• [VINCULAR]";
+    }
+  }
+
+  function unlockShield() {
+    shield.style.display = "none";
+    inp.style.display = "";
+    inp.value = "";
+    inp.focus();
+  }
+
+  inp.addEventListener("paste", () => {
+    setTimeout(() => {
+      if (inp.value.trim()) lockShield(false);
+    }, 120);
+  });
+
+  inp.addEventListener("keydown", (e) => {
+    if (e.key === "Enter" && inp.value.trim()) {
+      setTimeout(() => lockShield(true), 80);
+    }
+  });
+
+  if (btn) {
+    btn.addEventListener("click", () => {
+      setTimeout(() => {
+        if (inp.value.trim()) lockShield(true);
+      }, 60);
+    });
+  }
+
+  shield.addEventListener("click", unlockShield);
+
+  // Se o navegador/sessao ja carregou token preenchido, blinda imediatamente
+  setTimeout(() => {
+    if (inp.value && inp.value.trim()) lockShield(true);
+  }, 150);
+})();
+</script>
 
 </body>
 </html>
