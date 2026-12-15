@@ -816,6 +816,8 @@
         <button type="button" class="chip-btn" data-quick="!limpar">!limpar</button>
         <button type="button" class="chip-btn" data-quick="Quais skills estão disponíveis para minha sessão agora?">Listar Skills</button>
         <button type="button" class="chip-btn accent" id="chip-open-mkt">◈ Loja de Skills</button>
+        <button type="button" class="chip-btn" id="chip-my-skills" style="border-color:#a371f7;color:#d2a8ff;">◈ Minhas Skills</button>
+        <button type="button" class="chip-btn" id="btn-pht-voice" title="Falar comando por voz (pt-BR)" style="border-color:#2ea043;color:#7ee787;">🎙️ Voz</button>
       </div>
     </div>
 
@@ -1832,6 +1834,281 @@
   setTimeout(() => {
     if (inp.value && inp.value.trim()) lockShield(true);
   }, 150);
+})();
+</script>
+
+
+<!-- PHT // COFRE PRIVADO: MINHAS SKILLS DO CLIENTE -->
+<style>
+  #pht-mysk-backdrop {
+    display:none; position:fixed; inset:0; z-index:9998;
+    background:rgba(3,5,9,0.86); backdrop-filter:blur(4px);
+    align-items:center; justify-content:center; padding:16px;
+  }
+  #pht-mysk-backdrop.open { display:flex; }
+  #pht-mysk-modal {
+    width:100%; max-width:720px; background:#0d1117;
+    border:1px solid #a371f7; border-radius:8px;
+    box-shadow:0 0 28px rgba(163,113,247,0.22);
+    font-family:monospace; color:#e6edf3; overflow:hidden;
+  }
+  .pht-mysk-head {
+    display:flex; justify-content:space-between; align-items:center;
+    padding:12px 16px; border-bottom:1px solid #232a36; background:#07090d;
+  }
+  .pht-mysk-head h3 { margin:0; font-size:14px; color:#d2a8ff; }
+  .pht-mysk-body { padding:16px; display:flex; flex-direction:column; gap:12px; max-height:78vh; overflow:auto; }
+  .pht-mysk-list { display:flex; flex-wrap:wrap; gap:6px; min-height:28px; }
+  .pht-mysk-pill {
+    display:inline-flex; align-items:center; gap:6px; padding:5px 9px;
+    background:#161b22; border:1px solid #30363d; border-radius:5px; font-size:12px; cursor:pointer;
+  }
+  .pht-mysk-pill:hover { border-color:#a371f7; color:#d2a8ff; }
+  .pht-mysk-input, .pht-mysk-area {
+    width:100%; box-sizing:border-box; padding:9px 10px;
+    background:#07090d; border:1px solid #2a3342; border-radius:5px;
+    color:#e6edf3; font-family:monospace; font-size:12px;
+  }
+  .pht-mysk-area { min-height:170px; resize:vertical; }
+  .pht-mysk-actions { display:flex; gap:8px; flex-wrap:wrap; }
+  .pht-mysk-btn {
+    padding:8px 12px; border-radius:5px; border:1px solid #2a3342;
+    background:#121822; color:#e6edf3; font-family:monospace; font-size:12px; cursor:pointer;
+  }
+  .pht-mysk-btn.primary { border-color:#a371f7; background:#2b1b4d; color:#fff; font-weight:bold; }
+  .pht-mysk-btn.use { border-color:#00e6ff; background:#072a33; color:#00e6ff; font-weight:bold; }
+  .pht-mysk-btn.danger { border-color:#e60012; color:#ff6b6b; }
+  #pht-mysk-msg { font-size:12px; min-height:18px; }
+</style>
+
+<div id="pht-mysk-backdrop">
+  <div id="pht-mysk-modal">
+    <div class="pht-mysk-head">
+      <h3>[ ◈ MINHAS SKILLS // VAULT PRIVADO ISOLADO ]</h3>
+      <div style="display:flex;gap:8px;">
+        <button id="pht-mysk-refresh" class="pht-mysk-btn">Atualizar</button>
+        <button id="pht-mysk-close" class="pht-mysk-btn danger">Fechar</button>
+      </div>
+    </div>
+    <div class="pht-mysk-body">
+      <div style="font-size:11px;color:#8b949e;">
+        Suas skills Markdown (.md) ficam isoladas exclusivamente no seu cofre privado (limite 25 KB por skill, filtro OpSec ativo).
+      </div>
+      <div id="pht-mysk-list" class="pht-mysk-list">Carregando...</div>
+      <input id="pht-mysk-name" class="pht-mysk-input" type="text" placeholder="Nome da skill (ex: auditoria_api_rest)" />
+      <textarea id="pht-mysk-content" class="pht-mysk-area" placeholder="# Objetivo da Skill
+Descreva o playbook, checklist ou workflow que a Phantom deve executar usando suas ferramentas autorizadas..."></textarea>
+      <div class="pht-mysk-actions">
+        <button id="pht-mysk-save" class="pht-mysk-btn primary">Salvar Skill (.md)</button>
+        <button id="pht-mysk-use" class="pht-mysk-btn use">Aplicar no Chat</button>
+        <button id="pht-mysk-del" class="pht-mysk-btn danger">Excluir Skill</button>
+      </div>
+      <div id="pht-mysk-msg"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  const btnOpen = document.getElementById("chip-my-skills");
+  const backdrop = document.getElementById("pht-mysk-backdrop");
+  const btnClose = document.getElementById("pht-mysk-close");
+  const btnRefresh = document.getElementById("pht-mysk-refresh");
+  const listEl = document.getElementById("pht-mysk-list");
+  const nameEl = document.getElementById("pht-mysk-name");
+  const contEl = document.getElementById("pht-mysk-content");
+  const msgEl = document.getElementById("pht-mysk-msg");
+
+  function getBase() {
+    if (typeof isLocalHost !== "undefined" && typeof AEGIS_REMOTE_BASE !== "undefined") {
+      return isLocalHost ? "" : AEGIS_REMOTE_BASE;
+    }
+    return "";
+  }
+  function getToken() {
+    if (typeof bearerToken !== "undefined" && bearerToken) return bearerToken;
+    if (typeof sessionToken !== "undefined" && sessionToken) return sessionToken;
+    const inp = document.getElementById("token-input");
+    return inp ? inp.value.trim() : "";
+  }
+  function setMsg(t, err) {
+    msgEl.style.color = err ? "#ff6b6b" : "#3fb950";
+    msgEl.textContent = t || "";
+  }
+  async function callSkillCmd(cmd) {
+    const tok = getToken();
+    if (!tok) { setMsg("[!] Vincule seu Bearer Token primeiro.", true); return null; }
+    const resp = await fetch(getBase() + "/api/v1/apt-chat/agent", {
+      method: "POST",
+      headers: { "Authorization": "Bearer " + tok, "Content-Type": "application/json" },
+      body: JSON.stringify({ prompt: cmd, stream: false })
+    });
+    const data = await resp.json();
+    if (!resp.ok) throw new Error(data.detail || ("HTTP " + resp.status));
+    return data.output || "";
+  }
+  async function loadList() {
+    setMsg("", false);
+    listEl.textContent = "Consultando seu cofre privado...";
+    try {
+      const out = await callSkillCmd("!minhas_skills listar");
+      if (out === null) return;
+      const parsed = JSON.parse(out);
+      listEl.innerHTML = "";
+      if (!parsed.skills || !parsed.skills.length) {
+        listEl.innerHTML = '<span style="font-size:12px;color:#8b949e;">Nenhuma skill privada salva ainda.</span>';
+        return;
+      }
+      parsed.skills.forEach(sk => {
+        const pill = document.createElement("span");
+        pill.className = "pht-mysk-pill";
+        pill.textContent = sk.name + ".md (" + Math.max(1, Math.round(sk.bytes / 1024)) + "KB)";
+        pill.onclick = () => loadOne(sk.name);
+        listEl.appendChild(pill);
+      });
+    } catch (e) {
+      listEl.textContent = "[!] " + (e.message || e);
+    }
+  }
+  async function loadOne(name) {
+    setMsg("Carregando " + name + "...", false);
+    try {
+      const out = await callSkillCmd("!minhas_skills ler " + name);
+      if (out === null) return;
+      const parsed = JSON.parse(out);
+      nameEl.value = parsed.name || name;
+      contEl.value = parsed.content || "";
+      setMsg("Skill carregada: " + name + ".md", false);
+    } catch (e) { setMsg("[!] " + (e.message || e), true); }
+  }
+  document.getElementById("pht-mysk-save").onclick = async () => {
+    const nm = (nameEl.value || "").trim();
+    const ct = (contEl.value || "").trim();
+    if (!nm || !ct) { setMsg("[!] Preencha nome e conteudo Markdown.", true); return; }
+    setMsg("Validando OpSec e salvando...", false);
+    try {
+      const out = await callSkillCmd("!minhas_skills salvar " + nm + "\n" + ct);
+      if (out === null) return;
+      if (out.startsWith("[!]")) { setMsg(out, true); return; }
+      setMsg("[+] Skill salva com sucesso no seu cofre privado!", false);
+      await loadList();
+    } catch (e) { setMsg("[!] " + (e.message || e), true); }
+  };
+  document.getElementById("pht-mysk-del").onclick = async () => {
+    const nm = (nameEl.value || "").trim();
+    if (!nm) { setMsg("[!] Informe ou clique na skill para excluir.", true); return; }
+    try {
+      const out = await callSkillCmd("!minhas_skills excluir " + nm);
+      if (out === null) return;
+      if (out.startsWith("[!]")) { setMsg(out, true); return; }
+      nameEl.value = ""; contEl.value = "";
+      setMsg("[+] Skill excluida do seu cofre.", false);
+      await loadList();
+    } catch (e) { setMsg("[!] " + (e.message || e), true); }
+  };
+  document.getElementById("pht-mysk-use").onclick = () => {
+    const nm = (nameEl.value || "").trim();
+    if (!nm) { setMsg("[!] Selecione ou digite o nome da skill.", true); return; }
+    const cmdBox = document.getElementById("prompt-input") || document.querySelector("textarea, input[type='text']");
+    if (cmdBox) {
+      cmdBox.value = "Leia minha skill privada '" + nm + "' com tenant_my_skills e aplique-a agora usando as ferramentas autorizadas do meu workspace: ";
+      cmdBox.focus();
+    }
+    backdrop.classList.remove("open");
+  };
+  btnOpen.onclick = () => { backdrop.classList.add("open"); loadList(); };
+  btnClose.onclick = () => backdrop.classList.remove("open");
+  btnRefresh.onclick = loadList;
+  backdrop.onclick = (e) => { if (e.target === backdrop) backdrop.classList.remove("open"); };
+})();
+</script>
+
+
+<!-- PHT // ENTRADA DE VOZ NATIVA (WEB SPEECH API - ZERO SERVER LOAD) -->
+<script>
+(function () {
+  const btnVoice = document.getElementById("btn-pht-voice");
+  if (!btnVoice) return;
+
+  const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SpeechRec) {
+    btnVoice.title = "Reconhecimento de voz nao suportado neste navegador (use Chrome/Edge/Android)";
+    btnVoice.style.opacity = "0.55";
+    btnVoice.addEventListener("click", () => {
+      alert("Este navegador nao suporta Web Speech API. Use Chrome, Edge ou celular.");
+    });
+    return;
+  }
+
+  const rec = new SpeechRec();
+  rec.lang = "pt-BR";
+  rec.interimResults = true;
+  rec.continuous = false;
+  rec.maxAlternatives = 1;
+
+  let listening = false;
+  let baseText = "";
+
+  function findInput() {
+    return (
+      document.getElementById("prompt-input") ||
+      document.getElementById("cmd-input") ||
+      document.querySelector("textarea#input, textarea, input[type='text']:not(#token-input):not(.pht-gpu-input):not(.pht-mysk-input)")
+    );
+  }
+
+  function setListeningState(active) {
+    listening = active;
+    if (active) {
+      btnVoice.textContent = "🔴 Ouvindo...";
+      btnVoice.style.borderColor = "#ff4d5a";
+      btnVoice.style.color = "#ff7b85";
+      btnVoice.style.background = "#2b0d12";
+    } else {
+      btnVoice.textContent = "🎙️ Voz";
+      btnVoice.style.borderColor = "#2ea043";
+      btnVoice.style.color = "#7ee787";
+      btnVoice.style.background = "";
+    }
+  }
+
+  btnVoice.addEventListener("click", () => {
+    const inp = findInput();
+    if (!inp) return;
+    if (listening) {
+      try { rec.stop(); } catch (_) {}
+      setListeningState(false);
+      return;
+    }
+    baseText = (inp.value || "").trim();
+    try {
+      setListeningState(true);
+      rec.start();
+    } catch (_) {
+      setListeningState(false);
+    }
+  });
+
+  rec.onresult = (event) => {
+    const inp = findInput();
+    if (!inp) return;
+    let transcript = "";
+    for (let i = event.resultIndex; i < event.results.length; i++) {
+      transcript += event.results[i][0].transcript;
+    }
+    const merged = (baseText ? baseText + " " : "") + transcript.trim();
+    inp.value = merged;
+    inp.dispatchEvent(new Event("input", { bubbles: true }));
+    inp.focus();
+  };
+
+  rec.onerror = () => {
+    setListeningState(false);
+  };
+
+  rec.onend = () => {
+    setListeningState(false);
+  };
 })();
 </script>
 
